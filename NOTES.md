@@ -51,6 +51,8 @@ t4 : Client 2 fait INSERT -> succès (double réservation !)
 ```
 `BEGIN IMMEDIATE` met un verrou d'écriture dès le début de la transaction : tant que Client 1 n'a pas terminé (COMMIT ou ROLLBACK), Client 2 ne peut pas démarrer sa propre transaction BEGIN IMMEDIATE ; quand il passe ensuite, la réservation de Client 1 est déjà visible et estLibre() refuse.
 
+**Question Bonus B** : Non, ce déclencheur ne rend pas le `BEGIN IMMEDIATE` inutile mais ils sont complémentaires. Le `BEGIN IMMEDIATE` protège le traitement côté application car il empêche plusieurs clients d'effectuer les vérifications de validation et calculs en même temps. Sans lui, le second client irait jusqu'au bout du processus d'insertion avant de recevoir un échec brusque au moment de l'écriture en base. Le `déclencheur-sql` est un dernier filet de protection, car il agit vraiment côté serveur au niveau de la base de données. 
+
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
