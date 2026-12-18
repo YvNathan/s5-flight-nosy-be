@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
+| 0 | 18/12 12h09 | 1 | Disponibilité (R2) + restructuration index | `7e9ac3a` | Vanille : résultats attendus ok | Possibilité d'ignorer une réservation non implémenté, corrigé (`fe751c0`) |
 | 1 | | | | | | |
 | 2 | | | | | | |
 | 3 | | | | | | |
@@ -28,7 +28,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | 84f8772 | Mauvais namespaces sur Validation.php et dans le BungallowController.php | dae2ee4 |
 | 2 | | | |
 | 3 | | | |
 
