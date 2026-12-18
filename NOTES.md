@@ -32,9 +32,15 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 1. Deux périodes ne se chevauchent pas si l'un finit avant l'autre ou au moment l'autre période commence. Notons `[d1, f1]` et `[d2, f2]` les deux segments de période. La condition qui permet de vérifier un chevauchement entl pére les deux périodes est : `d1 < f2 ET d2 > f1` 
 2. La disponibilité doit accepter une arrivée le jour d'un départ, car la nuit du jour de départ n'est pas comptée : deux séjours se chevauchent seulement s'ils ont au moins une nuit en commun.
-3. **Non cumulable (R10, exemple C)** : les deux remises s'appliquent (8 % fidélité et 10 % longue durée), mais on ne les additionne pas et on garde la plus forte (10 %). **Non applicable (R9, exemple E)** : dès qu'au moins une nuit est en haute saison, la remise fidélité est supprimée (0 %), même s'il n'y a aucune autre remise.
 
 Exemple de la vie réelle : le client A réserve le bungalow Ylang du 16 au 19 janvier. Il occupe les nuits du 16, 17 et 18. Le 19 au matin, il libère le bungalow. Le client B arrive le 19 janvier dans l'après-midi, après le ménage, et réserve du 19 au 21. Les nuits de A (16, 17, 18) et celles de B (19, 20) sont différentes : il n'y a aucun chevauchement, donc la réservation de B est acceptée. Si on la refusait, le bungalow resterait vide la nuit du 19 alors qu'il est libre, et la gérante perdrait de l'argent.
+
+3. **Non cumulable (R10, exemple C)** : les deux remises s'appliquent (8 % fidélité et 10 % longue durée), mais on ne les additionne pas et on garde la plus forte (10 %). **Non applicable (R9, exemple E)** : dès qu'au moins une nuit est en haute saison, la remise fidélité est supprimée (0 %), même s'il n'y a aucune autre remise.
+
+
+
+4. Taxe de 28 000 Ar pour 14 nuits (exemple F) :
+Selon la règle R11, la taxe de séjour (2 000 Ar par adulte et par nuit) n'est comptée que sur les 7 premières nuits maximum. Pour 2 adultes sur 14 nuits, on plafonne donc à 7 nuits : 2 000 × 2 × min(14, 7) = 2 000 × 2 × 7 = 28 000 Ar.
 
 ## Bogue le plus instructif
 
