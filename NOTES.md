@@ -29,7 +29,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
+1. Deux périodes ne se chevauchent pas si l'un finit avant l'autre ou au moment l'autre période commence. Notons `[d1, f1]` et `[d2, f2]` les deux segments de période. La condition qui permet de vérifier un chevauchement entl pére les deux périodes est : `d1 < f2 ET d2 > f1` 
 2. 
 
 ## Bogue le plus instructif
