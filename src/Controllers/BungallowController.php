@@ -7,7 +7,7 @@ namespace Bungalows\Controllers;
 use Bungalows\Base;
 use Bungalows\Models\BungalowModel;
 use Bungalows\Models\ReservationModel;
-use Bungalows\Validation;
+use Bungalows\Services\Validation;
 use PDO;
 use Flight;
 
