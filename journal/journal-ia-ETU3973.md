@@ -18,18 +18,19 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 14h15 | Antigravity CLI, Gemini | Calcul de l'acompte `calculerAcompte()` sans `float` (R12) | Modifiée | Formule `intdiv($net * 30 + 99999, 100000) * 1000` trop difficile à comprendre (d'où vient le `99999`) ; modifiée par un calcul étape par étape avec `intdiv` et modulo | Test sur les cas A à H | `795d7e5` |
+| 2 | 15h50 | Antigravity CLI, Gemini | Script de preuve `concurrence.php` (sans verrou vs `BEGIN IMMEDIATE`, R15) | Gardée | | Exécution `php concurrence.php` : 2 réservations sans verrou, 1 seule avec verrou | `d2a7799` |
+| 3 | 16h20 | Antigravity CLI, Gemini | Déclencheur SQLite anti-chevauchement (`bonus-declencheur.sql`) et script de test `bonus-declencheur.php` | Gardée |  | Exécution `php bonus-declencheur.php` : 1er INSERT accepté, 2e refusé (`CHEVAUCHEMENT`), 3e collé (départ=arrivée) accepté | `bb79832` |
 
 ## Bilan personnel (trois à cinq lignes)
 
 1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+
+2. Une chose comprise grâce à elle : Le fonctionnement concret de `BEGIN IMMEDIATE`
+
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R12 et surtout R15 sur la concurrence
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.
