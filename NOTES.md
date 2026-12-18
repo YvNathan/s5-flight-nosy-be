@@ -29,7 +29,12 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | R2 | Arrivée le jour même d'un départ ou de la fin d'une fermeture (Ylang `16→18 jan`, Vanille `8→10 mars`) | Comparaisons strictes `arrivee < :depart AND depart > :arrivee` (jamais `<=`) | Tests CLI et navigateur sur `seed.sql` : acceptés |
+| 2 | R3 | Nombre impair d'enfants (`2/5` sur Vanille) ou enfants négatifs envoyés hors formulaire | Arrondi entier supérieur `intdiv($enfants + 1, 2)` et refus si `$enfants < 0` | Cas Vanille `2/4` accepté, `2/5` refusé, `enfants < 0` refusé |
+| 3 | R9 | Courriel avec majuscules/espaces (`"  FALY@EXEMPLE.MG "`), champ email vide, ou 1 seule nuit en haute saison (cas E) | Normalisation `LOWER(TRIM(email))`, retour immédiat `0` si email vide, fidélité = `0 %` si ≥ 1 nuit à 150 % | Test CLI `seed.sql` au `2026-12-18` (`FALY` → 5, `""` → 0) et cas E (remise aucune) |
+| 4 | R11 | Séjour dépassant 7 nuits (cas F : 14 nuits) et présence d'enfants (cas D, H) | Plafonnement à `min($nbNuits, 7)` et enfants ignorés dans le calcul | Cas F → `28 000 Ar`, cas D → `30 000 Ar`, cas H → `24 000 Ar` |
+| 5 | R12 | Acompte déjà multiple exact de 1 000 Ar (cas E : `405 000`) ou arrivée dans moins de 7 jours (cas G : 3 jours) | Arrondi au millier supérieur seulement si `$acompte % 1000 > 0`, plafonné à `$net` ; net entier si `ecartJours < 7` | Cas E → `405 000 Ar` (pas `406 000`), cas G (`2027-02-26`) → `2 340 000 Ar` |
+| 6 | R13–R14 | Annulation aux bornes en haute saison (28j, 13j, 4j, 3j) ou le jour même du départ | Doublement des seuils uniquement si `Tarif::saison($arrivee) === 150` ; refus si `$jour >= $depart` ou déjà `ANNULEE` | 7 cas d'annulation (Rakoto + Vanille août 2027) et test refus après départ |
 
 ## Table de décision de l'annulation
 
