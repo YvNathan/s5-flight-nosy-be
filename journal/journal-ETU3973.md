@@ -33,7 +33,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | 84f8772 | Mauvais namespaces sur Validation.php et dans le BungallowController.php | dae2ee4 |
+| 1 | 84f8772 | Mauvais namespaces sur Validation.php et dans le BungalowController.php | dae2ee4 |
 | 1 | 6fb4e53 | Aucun controle de validation pour la date du jour et enfants < 0 | 2b6a509 |
 | 2 | 2bb3ad6 | Proposition d'une fonction estHauteSaison | |
 
