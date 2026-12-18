@@ -16,7 +16,7 @@ final class Validation
         string $aujourdhui
     ): array {
        
-        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null) {
+        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null || Dates::lire($aujourdhui) === null) {
             return ['Date invalide : utilisez le format AAAA-MM-JJ.'];
         }
 
@@ -37,6 +37,10 @@ final class Validation
         
         if ($adultes < 1) {
             $erreurs[] = 'Refus : il faut au moins un adulte.';
+        }
+
+        if ($enfants < 0) {
+            $erreurs[] = 'Refus : le nombre d\'enfants ne peut pas être négatif.';
         }
 
         
