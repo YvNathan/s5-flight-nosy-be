@@ -22,6 +22,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 14:08 | 2 | Calcul des remises (R8 à R10) | `7333f9f` | A à H | |
 | 3 | 18/12 14:22 | 2 | Calcul de la taxe et des acomptes (R11 et R12) | `795d7e5` | A à H | |
 | 4 | 18/12 14:49 | 2 | Calcul devis (R5 à R12) | `5a2754f` | A à H | |
+| 5 | 18/12 15:25 | 3 | Insertion en base (R9, R15) | `ebc868a` |  | |
+| 6 | 18/12 15:35 | 3 | Reservation sûre métier (R9, R15) | `f7b4bb9` |  | |
+
 
 
 ## Relectures croisées
