@@ -18,9 +18,11 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | 18/12 12h09 | 1 | Disponibilité (R2) + restructuration index | `7e9ac3a` | Vanille : résultats attendus ok | Possibilité d'ignorer une réservation non implémenté, corrigé (`fe751c0`) |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12 13:45 | 2 | Nb séjours terminés (R9) | `9a70cae` | A à H | |
+| 2 | 18/12 14:08 | 2 | Calcul des remises (R8 à R10) | `7333f9f` | A à H | |
+| 3 | 18/12 14:22 | 2 | Calcul de la taxe et des acomptes (R11 et R12) | `795d7e5` | A à H | |
+| 4 | 18/12 14:49 | 2 | Calcul devis (R5 à R12) | `5a2754f` | A à H | |
+
 
 ## Relectures croisées
 
@@ -29,8 +31,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | 84f8772 | Mauvais namespaces sur Validation.php et dans le BungallowController.php | dae2ee4 |
-| 2 | | | |
-| 3 | | | |
+| 1 | 6fb4e53 | Aucun controle de validation pour la date du jour et enfants < 0 | 2b6a509 |
+| 2 | 2bb3ad6 | Proposition d'une fonction estHauteSaison | |
 
 ## Étiquettes de fin de niveau posées par moi
 
