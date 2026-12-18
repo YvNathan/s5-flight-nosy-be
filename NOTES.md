@@ -18,10 +18,14 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Cas limites repérés (au moins 5)
 
-| N° | Exigence | Cas limite | Décision prise | Comment vérifié |
-|---|---|---|---|---|
-| 1 | | | | |
 
+| N° | Exigence | Cas | Décision prise | Comment vérifié |
+|---|---|---|---|---|
+| 1 | R4 | Séjour de 30 puis 31 nuits | 30 accepté, 31 refusé (`> 30`) | 10 fév à 12 mars accepté ; à 13 mars refusé |
+| 2 | R2 | Arrivée le jour d'un départ | Accepté (bornes strictes) | Ylang 16 à 18 janvier : libre |
+| 3 | R3 | 2 adultes + 5 enfants, Vanille | Refusé (2 + 3 = 5 > 4) | Refus capacité affiché |
+| 4 | R5 | Nuits du 14 et du 15 juillet | 120 puis 150 | Test en ligne de commande |
+| 5 | R7 | 14 à 16 juillet | Refusé : minimum 3 nuits (nuit du 15 en haute saison) | `sejourMinimal` renvoie 3 |
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
