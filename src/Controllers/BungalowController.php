@@ -13,6 +13,7 @@ use Bungalows\Services\ReservationService;
 use Bungalows\Services\Tarif;
 use Bungalows\Services\Validation;
 use Bungalows\Services\Annulation;
+use Bungalows\Services\Recherche;
 use PDO;
 use Flight;
 
@@ -167,6 +168,28 @@ class BungalowController
             [$remb, $reste] = Annulation::solde((int) $r['verse'], $penalite);
             $modele->annuler((int) $r['id'], $penalite, $remb, $jour);
             $message = ['type' => 'ok', 'texte' => "Annulée. Pénalité : $penalite Ar, remboursement : $remb Ar, reste dû : $reste Ar."];
+        }
+
+        $this->page(['message' => $message]);
+    }
+
+    public function prochaine(): void
+    {
+        $d      = Flight::request()->data;
+        $id     = (int) $d->id_bungalow;
+        $nuits  = (int) $d->nuits;
+        $debut  = $this->jourDuFormulaire();
+        $db     = Base::ouvrir();
+
+        if ((new BungalowModel($db))->trouver($id) === null) {
+            $message = ['type' => 'erreur', 'texte' => 'Bungalow inexistant.'];
+        } elseif (Dates::lire($debut) === null || $nuits < 1 || $nuits > 30) {
+            $message = ['type' => 'erreur', 'texte' => 'Date invalide ou nombre de nuits hors de 1 à 30.'];
+        } else {
+            $date = Recherche::prochaineArrivee(new ReservationModel($db), $id, $nuits, $debut);
+            $message = $date === null
+                ? ['type' => 'erreur', 'texte' => 'Aucune arrivée libre dans l\'année.']
+                : ['type' => 'ok', 'texte' => "Première arrivée libre : $date pour $nuits nuit(s)."];
         }
 
         $this->page(['message' => $message]);

@@ -20,4 +20,6 @@ Flight::route('POST /reserver', [BungalowController::class, 'reserver']);
 //   POST /annuler/@id    annule une réservation
 Flight::route('POST /annuler/@id', [BungalowController::class, 'annuler']);
 
+Flight::route('POST /prochaine', [BungalowController::class, 'prochaine']);
+
 Flight::start();
