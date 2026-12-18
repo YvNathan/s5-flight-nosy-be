@@ -102,4 +102,29 @@ final class ReservationModel
 
         return (int) $this->db->lastInsertId();
     }
+
+        public function trouver(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM reservation WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function annuler(int $id, int $penalite, int $remboursement, string $dateAnnulation): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE reservation
+                SET statut = 'ANNULEE',
+                    penalite = :penalite,
+                    remboursement = :remboursement,
+                    annulee_le = :date
+              WHERE id = :id AND statut = 'CONFIRMEE'"
+        );
+        $stmt->execute([
+            ':penalite'      => $penalite,
+            ':remboursement' => $remboursement,
+            ':date'          => $dateAnnulation,
+            ':id'            => $id,
+        ]);
+    }
 }

@@ -12,6 +12,7 @@ use Bungalows\Services\Devis;
 use Bungalows\Services\ReservationService;
 use Bungalows\Services\Tarif;
 use Bungalows\Services\Validation;
+use Bungalows\Services\Annulation;
 use PDO;
 use Flight;
 
@@ -145,5 +146,29 @@ class BungalowController
     private function refus(array $erreurs): array
     {
         return ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false];
+    }
+
+    public function annuler(string $id): void
+    {
+        $jour = $this->jourDuFormulaire();
+        $db = Base::ouvrir();
+        $modele = new ReservationModel($db);
+
+        $r = $modele->trouver((int) $id);
+
+        if ($r === null) {
+            $message = ['type' => 'erreur', 'texte' => 'Réservation inconnue.'];
+        } elseif ($r['statut'] === 'ANNULEE') {
+            $message = ['type' => 'erreur', 'texte' => 'Réservation déjà annulée.'];
+        } elseif ($jour >= $r['depart']) {
+            $message = ['type' => 'erreur', 'texte' => 'Séjour terminé : annulation impossible.'];
+        } else {
+            $penalite = Annulation::penalite((int) $r['net'], $r['arrivee'], $jour);
+            [$remb, $reste] = Annulation::solde((int) $r['verse'], $penalite);
+            $modele->annuler((int) $r['id'], $penalite, $remb, $jour);
+            $message = ['type' => 'ok', 'texte' => "Annulée. Pénalité : $penalite Ar, remboursement : $remb Ar, reste dû : $reste Ar."];
+        }
+
+        $this->page(['message' => $message]);
     }
 }

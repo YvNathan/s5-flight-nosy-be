@@ -26,7 +26,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+|14 ou plus | 28 ou plus | 0% |
+| 7 à 13 | 14 à 27 | 30% |
+| 2 à 6 | 4 à 13 | 70 % |
+| 0 ou 1 , ou arrivée depassée | 0 à 3  , ou arrivée depassée | 100 % | 
 
 ## Réponses aux questions
 
@@ -37,10 +40,17 @@ Exemple de la vie réelle : le client A réserve le bungalow Ylang du 16 au 19 j
 
 3. **Non cumulable (R10, exemple C)** : les deux remises s'appliquent (8 % fidélité et 10 % longue durée), mais on ne les additionne pas et on garde la plus forte (10 %). **Non applicable (R9, exemple E)** : dès qu'au moins une nuit est en haute saison, la remise fidélité est supprimée (0 %), même s'il n'y a aucune autre remise.
 
-
-
 4. Taxe de 28 000 Ar pour 14 nuits (exemple F) :
 Selon la règle R11, la taxe de séjour (2 000 Ar par adulte et par nuit) n'est comptée que sur les 7 premières nuits maximum. Pour 2 adultes sur 14 nuits, on plafonne donc à 7 nuits : 2 000 × 2 × min(14, 7) = 2 000 × 2 × 7 = 28 000 Ar.
+
+5. Les pourcentages de pénalité sont les mêmes dans les deux saisons (0, 30, 70, 100 %) ; ce sont les **seuils en jours** qui sont doublés quand la **nuit d'arrivée** est de haute saison (R14). Le 14 juillet est de saison moyenne : les seuils restent 14 / 7 / 2 jours, et 13 jours avant l'arrivée tombe dans le palier « 7 à 13 jours », soit 30 %. Le 15 juillet est de haute saison : les seuils deviennent 28 / 14 / 4 jours, et 13 jours tombe dans le palier « 4 à 13 jours », soit 70 %. Le même délai de 13 jours est donc plus tardif en haute saison, car la gérante ne peut pas revendre le bungalow.
+
+6. Supprimer la ligne effacerait toute trace de l'annulation, alors que la gérante en a besoin. Deux informations seraient perdues :
+
+- **La pénalité et le remboursement** (`penalite`, `remboursement`) : la gérante ne saurait plus combien le client a payé ou doit encore (reste dû), ni ce qui lui a été rendu, ce qui l'empêche de prouver ses comptes en cas de litige.
+- **La date d'annulation** (`annulee_le`) : sans elle, impossible de vérifier que la pénalité a été calculée avec le bon palier (R13, R14), ni de savoir si le client a annulé à temps.
+
+Avec l'annulation logique (statut `ANNULEE`), la ligne reste, et la réservation ne bloque plus le bungalow (la disponibilité ne compte que les `CONFIRMEE`). On garde donc l'historique sans perdre de place pour de nouveaux clients.
 
 7. **Séquence produisant une double réservation (sans verrou) :**
 ```
