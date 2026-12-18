@@ -7,6 +7,7 @@ namespace Bungalows\Controllers;
 use Bungalows\Base;
 use Bungalows\Models\BungalowModel;
 use Bungalows\Models\ReservationModel;
+use Bungalows\Validation;
 use PDO;
 use Flight;
 
@@ -47,5 +48,55 @@ class BungallowController
     {
         $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
         return $jour !== '' ? $jour : date('Y-m-d');
+    }
+
+   
+    public function devis(): void
+    {
+        $saisie = $this->demande();
+        $jour   = $this->jourDuFormulaire();
+        $db     = Base::ouvrir();
+
+        $bungalow = (new BungalowModel($db))->trouver($saisie['id_bungalow']);
+        if ($bungalow === null) {
+            $this->page(['saisie' => $saisie, 'resultat' => $this->refus(['Bungalow inexistant.'])]);
+            return;
+        }
+
+        $erreurs = Validation::controler(
+            $saisie['arrivee'],
+            $saisie['depart'],
+            $saisie['adultes'],
+            $saisie['enfants'],
+            (int) $bungalow['capacite'],
+            $jour
+        );
+
+        if ($erreurs === []) {
+            $libre = (new ReservationModel($db))->estLibre(
+                $saisie['id_bungalow'],
+                $saisie['arrivee'],
+                $saisie['depart']
+            );
+            if (!$libre) {
+                $erreurs[] = 'Refus : bungalow occupé sur cette période.';
+            }
+        }
+
+        if ($erreurs !== []) {
+            $this->page(['saisie' => $saisie, 'resultat' => $this->refus($erreurs)]);
+            return;
+        }
+
+        $this->page([
+            'saisie'   => $saisie,
+            'resultat' => ['erreurs' => [], 'lignes' => [], 'detail' => [], 'reservable' => true],
+            'message'  => ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+        ]);
+    }
+
+    private function refus(array $erreurs): array
+    {
+        return ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false];
     }
 }

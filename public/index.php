@@ -10,6 +10,7 @@ use Bungalows\Controllers\BungallowController;
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
 Flight::route('GET /', [BungallowController::class, 'accueil']);
+Flight:: route('POST /devis', [BungallowController::class, 'devis']);
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus

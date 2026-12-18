@@ -30,7 +30,7 @@ final class ReservationModel
         $sql = "SELECT (SELECT COUNT(*) FROM reservation
                     WHERE id_bungalow = :id AND statut = 'CONFIRMEE'
                     AND arrivee < :depart AND depart > :arrivee
-                    AND (:ignorer IS NULL OR id != :ignorer)
+                    AND (:ignorer IS NULL OR id != :ignorer))
               + (SELECT COUNT(*) FROM fermeture
                     WHERE id_bungalow = :id
                     AND debut < :depart
