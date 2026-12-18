@@ -10,11 +10,20 @@ A / P18
 |---|---|---|
 | 1 | 4074 | 3973 |
 | 2 | 4074 | 3973 |
-| 3 | | |
+| 3 | 4074 | 3973 |
 
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+
+- `src/Controllers/BungalowController.php` : lit le formulaire et transmet les données à la vue et gère les routes avec `index.php`.
+- `src/Models/BungalowModel.php` : requêtes SQL sur la table `bungalow`
+- `src/Models/ReservationModel.php` : requêtes SQL sur `reservation` et `fermeture` (liste, disponibilité `estLibre()`, séjours terminés, insertion, recherche et annulation logique) 
+- `src/Services/Validation.php` : valide la demande (format/existence des dates, passé, durée ≤ 30 nuits et adultes ≥ 1, capacité)
+- `src/Services/Tarif.php` : détermine la saison d'une nuit, son prix avec majoration week-end et le séjour minimal 
+- `src/Services/Devis.php` : calcule les remises longue durée/fidélité non cumulables, la taxe de séjour, l'acompte et calcule le devis complet
+- `src/Services/ReservationService.php` : re-valide, recalcule le devis et enregistre la réservation dans une transaction `BEGIN IMMEDIATE`
+- `src/Services/Annulation.php` : calcule le pourcentage de pénalité selon la saison de la nuit d'arrivée, le montant de la pénalité, le remboursement et le reste dû
 
 ## Cas limites repérés (au moins 5)
 
@@ -26,14 +35,14 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-|14 ou plus | 28 ou plus | 0% |
+| 14 ou plus | 28 ou plus | 0% |
 | 7 à 13 | 14 à 27 | 30% |
 | 2 à 6 | 4 à 13 | 70 % |
 | 0 ou 1 , ou arrivée depassée | 0 à 3  , ou arrivée depassée | 100 % | 
 
 ## Réponses aux questions
 
-1. Deux périodes ne se chevauchent pas si l'un finit avant l'autre ou au moment l'autre période commence. Notons `[d1, f1]` et `[d2, f2]` les deux segments de période. La condition qui permet de vérifier un chevauchement entl pére les deux périodes est : `d1 < f2 ET d2 > f1` 
+1. Deux périodes ne se chevauchent pas si l'un finit avant l'autre ou au moment l'autre période commence. Notons `[d1, f1]` et `[d2, f2]` les deux segments de période. La condition qui permet de vérifier un chevauchement entl pére les deux périodes est : `d1 < f2 ET f1 > d2` 
 2. La disponibilité doit accepter une arrivée le jour d'un départ, car la nuit du jour de départ n'est pas comptée : deux séjours se chevauchent seulement s'ils ont au moins une nuit en commun.
 
 Exemple de la vie réelle : le client A réserve le bungalow Ylang du 16 au 19 janvier. Il occupe les nuits du 16, 17 et 18. Le 19 au matin, il libère le bungalow. Le client B arrive le 19 janvier dans l'après-midi, après le ménage, et réserve du 19 au 21. Les nuits de A (16, 17, 18) et celles de B (19, 20) sont différentes : il n'y a aucun chevauchement, donc la réservation de B est acceptée. Si on la refusait, le bungalow resterait vide la nuit du 19 alors qu'il est libre, et la gérante perdrait de l'argent.
