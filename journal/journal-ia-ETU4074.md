@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** ANJARA Nomena Idealy
+**Numéro étudiant :** ETU4074
+**Binôme avec :** RATEFINJANAHARY Yves Nathan (ETU3973)
 
 ## Règle
 
