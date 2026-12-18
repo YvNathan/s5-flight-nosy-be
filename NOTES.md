@@ -9,7 +9,7 @@ A / P18
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | 4074 | 3973 |
-| 2 | | |
+| 2 | 4074 | 3973 |
 | 3 | | |
 
 ## Architecture choisie
