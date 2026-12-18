@@ -24,7 +24,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 14:49 | 2 | Calcul devis (R5 à R12) | `5a2754f` | A à H | |
 | 5 | 18/12 15:25 | 3 | Insertion en base (R9, R15) | `ebc868a` |  | |
 | 6 | 18/12 15:35 | 3 | Reservation sûre métier (R9, R15) | `f7b4bb9` |  | |
-| 7 | 18/12 15:50 | 3 | Reservation sûre route et controller (R9, R15) | `a8241a5` |  | |
+| 7 | 18/12 15:50 | 3 | Reservation sûre route et controller (R9, R15) | `a8241a5` | Nouvelles insertions : ok | |
+| 8 | 18/12 15:56 | 3 | Concurrence (R15) | `a8241a5` | Execution de concurrence.php : ok | |
 
 
 ## Relectures croisées
@@ -42,5 +43,5 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
+| 2 | `niveau-2` | `f041dbc` |
 | 3 | `niveau-3` | |

@@ -42,6 +42,15 @@ Exemple de la vie réelle : le client A réserve le bungalow Ylang du 16 au 19 j
 4. Taxe de 28 000 Ar pour 14 nuits (exemple F) :
 Selon la règle R11, la taxe de séjour (2 000 Ar par adulte et par nuit) n'est comptée que sur les 7 premières nuits maximum. Pour 2 adultes sur 14 nuits, on plafonne donc à 7 nuits : 2 000 × 2 × min(14, 7) = 2 000 × 2 × 7 = 28 000 Ar.
 
+7. **Séquence produisant une double réservation (sans verrou) :**
+```
+t1 : Client 1 vérifie estLibre() -> OUI
+t2 : Client 2 vérifie estLibre() -> OUI (Client 1 n'a pas encore inséré)
+t3 : Client 1 fait INSERT -> succès
+t4 : Client 2 fait INSERT -> succès (double réservation !)
+```
+`BEGIN IMMEDIATE` met un verrou d'écriture dès le début de la transaction : tant que Client 1 n'a pas terminé (COMMIT ou ROLLBACK), Client 2 ne peut pas démarrer sa propre transaction BEGIN IMMEDIATE ; quand il passe ensuite, la réservation de Client 1 est déjà visible et estLibre() refuse.
+
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
