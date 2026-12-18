@@ -20,6 +20,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 1 | 14h15 | Antigravity CLI, Gemini | Calcul de l'acompte `calculerAcompte()` sans `float` (R12) | Modifiée | Formule `intdiv($net * 30 + 99999, 100000) * 1000` trop difficile à comprendre (d'où vient le `99999`) ; modifiée par un calcul étape par étape avec `intdiv` et modulo | Test sur les cas A à H | `795d7e5` |
 | 2 | 15h50 | Antigravity CLI, Gemini | Script de preuve `concurrence.php` (sans verrou vs `BEGIN IMMEDIATE`, R15) | Gardée | | Exécution `php concurrence.php` : 2 réservations sans verrou, 1 seule avec verrou | `d2a7799` |
+| 3 | 16h20 | Antigravity CLI, Gemini | Déclencheur SQLite anti-chevauchement (`bonus-declencheur.sql`) et script de test `bonus-declencheur.php` | Gardée |  | Exécution `php bonus-declencheur.php` : 1er INSERT accepté, 2e refusé (`CHEVAUCHEMENT`), 3e collé (départ=arrivée) accepté | `bb79832` |
 
 ## Bilan personnel (trois à cinq lignes)
 
@@ -31,5 +32,5 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.
