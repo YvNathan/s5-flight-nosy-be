@@ -14,7 +14,7 @@ use Bungalows\Services\Validation;
 use PDO;
 use Flight;
 
-class BungallowController
+class BungalowController
 {
     public function accueil(): void {
         $this->page();

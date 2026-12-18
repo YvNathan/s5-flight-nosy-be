@@ -67,6 +67,42 @@ final class ReservationModel
         return (int) $stmt->fetchColumn();
     }
 
+    public function inserer(
+        int $idBungalow,
+        string $client,
+        string $email,
+        string $arrivee,
+        string $depart,
+        int $adultes,
+        int $enfants,
+        int $net,
+        int $taxe,
+        int $verse,
+        string $jour
+    ): int {
+        $sql = "INSERT INTO reservation
+                    (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le) 
+                VALUES
+                    (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants, 'CONFIRMEE', :net, :taxe, :verse, :cree_le)";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':id_bungalow' => $idBungalow,
+            ':nom_client'  => $client,
+            ':email'       => $email,
+            ':arrivee'     => $arrivee,
+            ':depart'      => $depart,
+            ':adultes'     => $adultes,
+            ':enfants'     => $enfants,
+            ':net'         => $net,
+            ':taxe'        => $taxe,
+            ':verse'       => $verse,
+            ':cree_le'     => $jour,
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
     public function annuler(int $id, int $penalite, int $remboursement, string $dateAnnulation): void
     {
         $stmt = $this->db->prepare(
