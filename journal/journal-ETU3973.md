@@ -20,7 +20,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | 18/12 12h09 | 1 | Disponibilité (R2) + restructuration index | `7e9ac3a` | Vanille : résultats attendus ok | Possibilité d'ignorer une réservation non implémenté, corrigé (`fe751c0`) |
 | 1 | 18/12 13:45 | 2 | Nb séjours terminés (R9) | `9a70cae` |  | |
 | 2 | 18/12 14:08 | 2 | Calcul des remises (R8 à R10) | `7333f9f` | | |
-| 3 | | | | | | |
+| 3 | 18/12 14:22 | 2 | Calcul de la taxe et des acomptes (R11 et R12) | `795d7e5` | | |
 
 ## Relectures croisées
 
