@@ -6,7 +6,7 @@ namespace Bungalows\Services;
 
 use Bungalows\Dates;
 
-class Devis
+final class Devis
 {
     public static function pctRemiseLongueDuree(int $nbNuits): int
     {
@@ -82,5 +82,38 @@ class Devis
         }
 
         return min($net, $acompte);
+    }
+
+    public static function calculer(int $prixBase, string $arrivee, string $depart, int $nbAdultes, int $sejoursTermines, string $jour): array
+    {
+        $detail = [];
+        $sousTotal = 0;
+        $hauteSaison = false;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $prix = Tarif::prixNuit($prixBase, $nuit);
+            $detail[] = [$nuit, $prix];
+            $sousTotal += $prix;
+            if (Tarif::saison($nuit) === 150) {
+                $hauteSaison = true;
+            }
+        }
+
+        $nbNuits = count($detail);
+        $remise = self::calculerRemise($sousTotal, $nbNuits, $sejoursTermines, $hauteSaison);
+        $taxe = self::calculerTaxeSejour($nbAdultes, $nbNuits);
+        $total = $remise['net'] + $taxe;
+        $acompte = self::calculerAcompte($remise['net'], $arrivee, $jour);
+
+        return [
+            'nb_nuits' => $nbNuits,
+            'detail' => $detail,
+            'sous_total' => $sousTotal,
+            'remise' => $remise,
+            'net' => $remise['net'],
+            'taxe' => $taxe,
+            'total' => $total,
+            'acompte' => $acompte
+        ];
     }
 }

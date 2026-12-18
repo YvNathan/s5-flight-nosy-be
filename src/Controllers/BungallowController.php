@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Bungalows\Controllers;
 
 use Bungalows\Base;
+use Bungalows\Dates;
 use Bungalows\Models\BungalowModel;
 use Bungalows\Models\ReservationModel;
+use Bungalows\Services\Devis;
+use Bungalows\Services\Tarif;
 use Bungalows\Services\Validation;
 use PDO;
 use Flight;
@@ -72,13 +75,16 @@ class BungallowController
             $jour
         );
 
+        $reservationModel = new ReservationModel($db);
+
         if ($erreurs === []) {
-            $libre = (new ReservationModel($db))->estLibre(
-                $saisie['id_bungalow'],
-                $saisie['arrivee'],
-                $saisie['depart']
-            );
-            if (!$libre) {
+            $nbNuits = Dates::ecartJours($saisie['arrivee'], $saisie['depart']);
+            $minNuits = Tarif::sejourMinimal($saisie['arrivee'], $saisie['depart']);
+            if ($nbNuits < $minNuits) {
+                $erreurs[] = "Refus : séjour minimal de $minNuits sur cette période.";
+            }
+            
+            if (!$reservationModel->estLibre($saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
                 $erreurs[] = 'Refus : bungalow occupé sur cette période.';
             }
         }
@@ -88,9 +94,25 @@ class BungallowController
             return;
         }
 
+        $sejoursTermines = $reservationModel->compterSejoursTermines($saisie['email'], $jour);
+        $devis = Devis::calculer((int) $bungalow['prix_base'], $saisie['arrivee'], $saisie['depart'], $saisie['adultes'], $sejoursTermines, $jour);
+
+        $remise = $devis['remise'];
+        $libelleRemise = $remise['type'] !== null ? "{$remise['type']} ({$remise['pourcentage']} %)": 'Remise';
+
+        $lignes = [
+            ['Nombre de nuits', (string) $devis['nb_nuits']], 
+            ['Sous-total', $devis['sous_total']], 
+            [$libelleRemise, $remise['montant'] > 0 ? $remise['montant'] : 'Aucune'], 
+            ['Net', $devis['net']],
+            ['Taxe de séjour (sur place)', $devis['taxe']], 
+            ['Total', $devis['total']], 
+            ['Acompte à verser en ligne', $devis['acompte']], 
+        ];
+
         $this->page([
             'saisie'   => $saisie,
-            'resultat' => ['erreurs' => [], 'lignes' => [], 'detail' => [], 'reservable' => true],
+            'resultat' => ['erreurs' => [], 'lignes' => $lignes, 'detail' => $devis['detail'], 'reservable' => true],
             'message'  => ['type' => 'ok', 'texte' => 'Demande acceptable.'],
         ]);
     }
