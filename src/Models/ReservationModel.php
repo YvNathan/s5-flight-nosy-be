@@ -25,11 +25,12 @@ final class ReservationModel
         )->fetchAll();
     }
 
-    public function estLibre(int $idBungalow, string $arrivee, string $depart): bool
+    public function estLibre(int $idBungalow, string $arrivee, string $depart, ?int $ignorer = null): bool
     {
         $sql = "SELECT (SELECT COUNT(*) FROM reservation
                     WHERE id_bungalow = :id AND statut = 'CONFIRMEE'
-                    AND arrivee < :depart AND depart > :arrivee)
+                    AND arrivee < :depart AND depart > :arrivee
+                    AND (:ignorer IS NULL OR id != :ignorer)
               + (SELECT COUNT(*) FROM fermeture
                     WHERE id_bungalow = :id
                     AND debut < :depart
@@ -40,6 +41,7 @@ final class ReservationModel
             ':id'      => $idBungalow,
             ':arrivee' => $arrivee,
             ':depart'  => $depart,
+            ':ignorer' => $ignorer,
         ]);
 
         return (int) $stmt->fetchColumn() === 0;
