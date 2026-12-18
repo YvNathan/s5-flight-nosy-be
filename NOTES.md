@@ -10,30 +10,44 @@ A / P18
 |---|---|---|
 | 1 | 4074 | 3973 |
 | 2 | 4074 | 3973 |
-| 3 | | |
+| 3 | 4074 | 3973 |
 
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
+- `src/Controllers/BungalowController.php` : lit le formulaire et transmet les données à la vue et gère les routes avec `index.php`.
+- `src/Models/BungalowModel.php` : requêtes SQL sur la table `bungalow`
+- `src/Models/ReservationModel.php` : requêtes SQL sur `reservation` et `fermeture` (liste, disponibilité `estLibre()`, séjours terminés, insertion, recherche et annulation logique) 
+- `src/Services/Validation.php` : valide la demande (format/existence des dates, passé, durée ≤ 30 nuits et adultes ≥ 1, capacité)
+- `src/Services/Tarif.php` : détermine la saison d'une nuit, son prix avec majoration week-end et le séjour minimal 
+- `src/Services/Devis.php` : calcule les remises longue durée/fidélité non cumulables, la taxe de séjour, l'acompte et calcule le devis complet
+- `src/Services/ReservationService.php` : re-valide, recalcule le devis et enregistre la réservation dans une transaction `BEGIN IMMEDIATE`
+- `src/Services/Annulation.php` : calcule le pourcentage de pénalité selon la saison de la nuit d'arrivée, le montant de la pénalité, le remboursement et le reste dû
+
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | R2 | Arrivée le jour même d'un départ ou de la fin d'une fermeture (Ylang `16→18 jan`, Vanille `8→10 mars`) | Comparaisons strictes `arrivee < :depart AND depart > :arrivee` (jamais `<=`) | Tests CLI et navigateur sur `seed.sql` : acceptés |
+| 2 | R3 | Nombre impair d'enfants (`2/5` sur Vanille) ou enfants négatifs envoyés hors formulaire | Arrondi entier supérieur `intdiv($enfants + 1, 2)` et refus si `$enfants < 0` | Cas Vanille `2/4` accepté, `2/5` refusé, `enfants < 0` refusé |
+| 3 | R9 | Courriel avec majuscules/espaces (`"  FALY@EXEMPLE.MG "`), champ email vide, ou 1 seule nuit en haute saison (cas E) | Normalisation `LOWER(TRIM(email))`, retour immédiat `0` si email vide, fidélité = `0 %` si ≥ 1 nuit à 150 % | Test CLI `seed.sql` au `2026-12-18` (`FALY` → 5, `""` → 0) et cas E (remise aucune) |
+| 4 | R11 | Séjour dépassant 7 nuits (cas F : 14 nuits) et présence d'enfants (cas D, H) | Plafonnement à `min($nbNuits, 7)` et enfants ignorés dans le calcul | Cas F → `28 000 Ar`, cas D → `30 000 Ar`, cas H → `24 000 Ar` |
+| 5 | R12 | Acompte déjà multiple exact de 1 000 Ar (cas E : `405 000`) ou arrivée dans moins de 7 jours (cas G : 3 jours) | Arrondi au millier supérieur seulement si `$acompte % 1000 > 0`, plafonné à `$net` ; net entier si `ecartJours < 7` | Cas E → `405 000 Ar` (pas `406 000`), cas G (`2027-02-26`) → `2 340 000 Ar` |
+| 6 | R13–R14 | Annulation aux bornes en haute saison (28j, 13j, 4j, 3j) ou le jour même du départ | Doublement des seuils uniquement si `Tarif::saison($arrivee) === 150` ; refus si `$jour >= $depart` ou déjà `ANNULEE` | 7 cas d'annulation (Rakoto + Vanille août 2027) et test refus après départ |
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-|14 ou plus | 28 ou plus | 0% |
+| 14 ou plus | 28 ou plus | 0% |
 | 7 à 13 | 14 à 27 | 30% |
 | 2 à 6 | 4 à 13 | 70 % |
 | 0 ou 1 , ou arrivée depassée | 0 à 3  , ou arrivée depassée | 100 % | 
 
 ## Réponses aux questions
 
-1. Deux périodes ne se chevauchent pas si l'un finit avant l'autre ou au moment l'autre période commence. Notons `[d1, f1]` et `[d2, f2]` les deux segments de période. La condition qui permet de vérifier un chevauchement entl pére les deux périodes est : `d1 < f2 ET d2 > f1` 
+1. Deux périodes ne se chevauchent pas si l'un finit avant l'autre ou au moment l'autre période commence. Notons `[d1, f1]` et `[d2, f2]` les deux segments de période. La condition qui permet de vérifier un chevauchement entl pére les deux périodes est : `d1 < f2 ET f1 > d2` 
 2. La disponibilité doit accepter une arrivée le jour d'un départ, car la nuit du jour de départ n'est pas comptée : deux séjours se chevauchent seulement s'ils ont au moins une nuit en commun.
 
 Exemple de la vie réelle : le client A réserve le bungalow Ylang du 16 au 19 janvier. Il occupe les nuits du 16, 17 et 18. Le 19 au matin, il libère le bungalow. Le client B arrive le 19 janvier dans l'après-midi, après le ménage, et réserve du 19 au 21. Les nuits de A (16, 17, 18) et celles de B (19, 20) sont différentes : il n'y a aucun chevauchement, donc la réservation de B est acceptée. Si on la refusait, le bungalow resterait vide la nuit du 19 alors qu'il est libre, et la gérante perdrait de l'argent.

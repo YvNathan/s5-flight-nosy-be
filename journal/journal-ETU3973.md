@@ -25,7 +25,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 15:25 | 3 | Insertion en base (R9, R15) | `ebc868a` |  | |
 | 6 | 18/12 15:35 | 3 | Reservation sûre métier (R9, R15) | `f7b4bb9` |  | |
 | 7 | 18/12 15:50 | 3 | Reservation sûre route et controller (R9, R15) | `a8241a5` | Nouvelles insertions : ok | |
-| 8 | 18/12 15:56 | 3 | Concurrence (R15) | `a8241a5` | Execution de concurrence.php : ok | |
+| 8 | 18/12 15:56 | 3 | Concurrence (R15) | `d2a7799` | Execution de concurrence.php : ok | |
 | 9 | 18/12 16:20 | Bonus | Bonus B : déclencheur sql | `bb79832` | Execution de bonus-declencheur.php : ok | |
 
 
