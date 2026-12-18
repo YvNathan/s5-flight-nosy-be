@@ -15,6 +15,8 @@ Flight:: route('POST /devis', [BungalowController::class, 'devis']);
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
+
+Flight::route('POST /reserver', [BungalowController::class, 'reserver']);
 //   POST /annuler/@id    annule une réservation
 
 Flight::start();

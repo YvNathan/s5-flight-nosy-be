@@ -9,6 +9,7 @@ use Bungalows\Dates;
 use Bungalows\Models\BungalowModel;
 use Bungalows\Models\ReservationModel;
 use Bungalows\Services\Devis;
+use Bungalows\Services\ReservationService;
 use Bungalows\Services\Tarif;
 use Bungalows\Services\Validation;
 use PDO;
@@ -114,6 +115,30 @@ class BungalowController
             'saisie'   => $saisie,
             'resultat' => ['erreurs' => [], 'lignes' => $lignes, 'detail' => $devis['detail'], 'reservable' => true],
             'message'  => ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+        ]);
+    }
+
+    public function reserver(): void
+    {
+        $saisie = $this->demande();
+        $jour = $this->jourDuFormulaire();
+        $db = Base::ouvrir();
+
+        $reservation = ReservationService::reserver($db, $saisie, $jour);
+
+        if (!$reservation['ok']) {
+            $this->page([
+                'saisie' => $saisie,
+                'resultat' => $this->refus($reservation['erreurs']),
+                'message' => ['type' => 'erreur', 'texte' => 'Réservation impossible.'],
+            ]);
+            return;
+        }
+
+        $acompte = number_format($reservation['devis']['acompte'], 0, ',', ' ');
+        $this->page([
+            'saisie' => $saisie,
+            'message' => ['type' => 'ok', 'texte' => "Réservation n°{$reservation['id']} confirmée (acompte versé : {$acompte} Ar)."],
         ]);
     }
 
