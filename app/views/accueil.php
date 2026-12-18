@@ -95,6 +95,22 @@ $s = $saisie;
 <?php endif; ?>
 
 <section>
+
+  <section>
+    <h2>Prochaine arrivée libre</h2>
+    <form method="post" action="/prochaine" class="grille">
+      <label>Bungalow
+        <select name="id_bungalow">
+          <?php foreach ($bungalows as $b): ?>
+            <option value="<?= $e($b['id']) ?>"><?= $e($b['nom']) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+      <label>Nombre de nuits <input type="number" name="nuits" min="1" max="30" value="3"></label>
+      <label>À partir du <input type="date" name="jour" value="<?= $e($jour) ?>"></label>
+      <label>&nbsp;<button type="submit">Chercher</button></label>
+    </form>
+  </section>
   <h2>Réservations</h2>
   <table>
     <tr><th>N°</th><th>Bungalow</th><th>Client</th><th>Séjour</th><th class="n">Net</th><th class="n">Versé</th><th>Statut</th><th></th></tr>

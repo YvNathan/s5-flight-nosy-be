@@ -9,12 +9,15 @@ use Bungalows\Dates;
 use Bungalows\Models\BungalowModel;
 use Bungalows\Models\ReservationModel;
 use Bungalows\Services\Devis;
+use Bungalows\Services\ReservationService;
 use Bungalows\Services\Tarif;
 use Bungalows\Services\Validation;
+use Bungalows\Services\Annulation;
+use Bungalows\Services\Recherche;
 use PDO;
 use Flight;
 
-class BungallowController
+class BungalowController
 {
     public function accueil(): void {
         $this->page();
@@ -117,8 +120,78 @@ class BungallowController
         ]);
     }
 
+    public function reserver(): void
+    {
+        $saisie = $this->demande();
+        $jour = $this->jourDuFormulaire();
+        $db = Base::ouvrir();
+
+        $reservation = ReservationService::reserver($db, $saisie, $jour);
+
+        if (!$reservation['ok']) {
+            $this->page([
+                'saisie' => $saisie,
+                'resultat' => $this->refus($reservation['erreurs']),
+                'message' => ['type' => 'erreur', 'texte' => 'Réservation impossible.'],
+            ]);
+            return;
+        }
+
+        $acompte = number_format($reservation['devis']['acompte'], 0, ',', ' ');
+        $this->page([
+            'saisie' => $saisie,
+            'message' => ['type' => 'ok', 'texte' => "Réservation n°{$reservation['id']} confirmée (acompte versé : {$acompte} Ar)."],
+        ]);
+    }
+
     private function refus(array $erreurs): array
     {
         return ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false];
+    }
+
+    public function annuler(string $id): void
+    {
+        $jour = $this->jourDuFormulaire();
+        $db = Base::ouvrir();
+        $modele = new ReservationModel($db);
+
+        $r = $modele->trouver((int) $id);
+
+        if ($r === null) {
+            $message = ['type' => 'erreur', 'texte' => 'Réservation inconnue.'];
+        } elseif ($r['statut'] === 'ANNULEE') {
+            $message = ['type' => 'erreur', 'texte' => 'Réservation déjà annulée.'];
+        } elseif ($jour >= $r['depart']) {
+            $message = ['type' => 'erreur', 'texte' => 'Séjour terminé : annulation impossible.'];
+        } else {
+            $penalite = Annulation::penalite((int) $r['net'], $r['arrivee'], $jour);
+            [$remb, $reste] = Annulation::solde((int) $r['verse'], $penalite);
+            $modele->annuler((int) $r['id'], $penalite, $remb, $jour);
+            $message = ['type' => 'ok', 'texte' => "Annulée. Pénalité : $penalite Ar, remboursement : $remb Ar, reste dû : $reste Ar."];
+        }
+
+        $this->page(['message' => $message]);
+    }
+
+    public function prochaine(): void
+    {
+        $d      = Flight::request()->data;
+        $id     = (int) $d->id_bungalow;
+        $nuits  = (int) $d->nuits;
+        $debut  = $this->jourDuFormulaire();
+        $db     = Base::ouvrir();
+
+        if ((new BungalowModel($db))->trouver($id) === null) {
+            $message = ['type' => 'erreur', 'texte' => 'Bungalow inexistant.'];
+        } elseif (Dates::lire($debut) === null || $nuits < 1 || $nuits > 30) {
+            $message = ['type' => 'erreur', 'texte' => 'Date invalide ou nombre de nuits hors de 1 à 30.'];
+        } else {
+            $date = Recherche::prochaineArrivee(new ReservationModel($db), $id, $nuits, $debut);
+            $message = $date === null
+                ? ['type' => 'erreur', 'texte' => 'Aucune arrivée libre dans l\'année.']
+                : ['type' => 'ok', 'texte' => "Première arrivée libre : $date pour $nuits nuit(s)."];
+        }
+
+        $this->page(['message' => $message]);
     }
 }

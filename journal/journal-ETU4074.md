@@ -22,8 +22,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 14h06 | 2 | Saison d'une nuit(R5) | `2bb3ad6` |9 nuits de test : 100, 120, 150, 150, 120, 100, 150, 150, 100 | |
 | 3 | 18/12 14h17 | 2 | Prix d'une nuit et sejour minimale(R6,R7) | `08a79e4` | Vanille 4 fév : 180 000 ; 5 fév : 216 000 ; 16 juil : 324 000(pour le prix nuit) et 24 à 27 déc : 5 ; 14 à 16 juil : 3 ; 20 à 23 déc : 3 ; 4 à 6 fév : 1 (pour le sejour minimale)     
 | |
-
-## Relectures croisées
+| 4 | 18/12 15h30 | 3 | Création de la classe `Annulation` (pourcentage, pénalité, solde) | `df357f6` | 7 cas de pourcentage en ligne de commande (0, 30, 70, 0, 70, 70, 100) ; Rakoto : pénalité 0 / 136 800 / 319 200 | Seuils doublés si la nuit d'arrivée est de haute saison |
+| 5 | 18/12 hh:mm | 3 | Ajout de la route `POST /annuler/@id` | `210a2e9` | Route atteinte : `curl -X POST /annuler/1` ne renvoie plus « Class not found » | Faute `BungallowController` corrigée à la ligne 19 de `public/index.php` |
+| 6 | 18/12 16h05 | 3 | Méthode `annuler` du contrôleur et méthodes `trouver` et `annuler` de `ReservationModel` | `1c4c9b3` | Rakoto (Ylang, 10 → 14 janv. 2027) : 27 déc. pénalité 0, remboursement 137 000 ; 3 janv. pénalité 136 800, remboursement 200 ; 5 janv. pénalité 319 200, reste dû 182 200 | Base neuve avant chaque essai ; `UPDATE` et non `DELETE` |
+## Relectures croisées| 18/12 
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
 
